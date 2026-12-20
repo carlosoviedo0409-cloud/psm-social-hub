@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSM Social Hub | Gestión de Redes Universitarias</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            psm: {
+              navy: '#0A2540',
+              blue: '#1D4ED8',
+              light: '#F1F5F9',
+              gold: '#D97706',
+              goldLight: '#FEF3C7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F1F5F9; }
+    /* Ocultar scrollbar en pestañas móviles */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Transición suave */
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    /* Aspect ratio 4:5 para el canvas en vista previa */
+    #designCanvas {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px -8px rgba(10, 37, 64, 0.25);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Contenedor principal -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Barra lateral (Desktop) / Superior (Móvil) -->
+    <aside class="bg-psm-navy text-white w-full md:w-64 md:min-h-screen flex flex-col justify-between shrink-0 z-20 shadow-lg">
+      <div>
+        <!-- Logo y Título -->
+        <div class="p-5 flex items-center justify-between md:justify-start gap-3 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-psm-blue flex items-center justify-center font-extrabold text-lg border border-white/20 shadow-inner">
+              PSM
+            </div>
+            <div>
+              <h1 class="font-bold text-base leading-tight">PSM Social Hub</h1>
+              <p class="text-[11px] text-slate-300">Extensión Ciudad Ojeda</p>
+            </div>
+          </div>
+          <!-- Botón menú móvil -->
+          <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label="Abrir menú">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Menú de navegación -->
+        <nav id="sidebarNav" class="hidden md:flex flex-col p-3 gap-1.5">
+          <button data-view="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left bg-psm-blue text-white shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Dashboard
+          </button>
+          <button data-view="studio" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left text-slate-200 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            Estudio de Diseño
+          </button>
+          <button data-view="feed" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left text-slate-200 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            Simulador de Feed
+          </button>
+          <button data-view="kanban" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left text-slate-200 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+            Calendario / Kanban
+          </button>
+          <button data-view="scheduler" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left text-slate-200 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Programador Multired
+          </button>
+          <button data-view="approvals" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-left text-slate-200 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Aprobaciones
+            <span id="badgeApprovals" class="ml-auto bg-psm-gold text-white text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Pie de barra lateral -->
+      <div class="hidden md:block p-4 border-t border-white/10 text-xs text-slate-300">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span>Almacenamiento local activo</span>
+        </div>
+        <button id="resetDemoBtn" class="text-slate-400 hover:text-white underline text-[11px]">Restaurar datos de ejemplo</button>
+      </div>
+    </aside>
+
+    <!-- Área de contenido -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+
+      <!-- Encabezado contextual -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div>
+          <h2 id="pageTitle" class="text-2xl font-bold text-psm-navy">Dashboard Institucional</h2>
+          <p id="pageSubtitle" class="text-sm text-slate-500">Resumen de publicaciones, aprobaciones y programación multired.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchView('studio')" class="bg-psm-blue hover:bg-blue-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>+ Nuevo Arte</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= VISTA 1: DASHBOARD ================= -->
+      <section id="view-dashboard" class="view-section fade-in space-y-6">
+        <!-- Tarjetas de resumen -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Programadas</p>
+            <p id="statScheduled" class="text-3xl font-extrabold text-psm-blue mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Listas para IG, FB, X y Threads</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Pendientes de Aprobación</p>
+            <p id="statPending" class="text-3xl font-extrabold text-psm-gold mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Requieren revisión de Dirección</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Solicitudes / En Diseño</p>
+            <p id="statRequests" class="text-3xl font-extrabold text-psm-navy mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">De escuelas y departamentos</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Alcance Estimado</p>
+            <p class="text-3xl font-extrabold text-emerald-600 mt-2">12.4K</p>
+            <p class="text-xs text-slate-500 mt-1">Comunidad proyectada este mes</p>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos y lista -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-psm-navy">Próximas publicaciones y actividad</h3>
+              <button onclick="switchView('kanban')" class="text-xs font-semibold text-psm-blue hover:underline">Ver todo el tablero →</button>
+            </div>
+            <div id="dashboardList" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-psm-navy mb-3">Accesos rápidos</h3>
+              <div class="space-y-2.5">
+                <button onclick="switchView('studio')" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-psm-blue hover:bg-blue-50/50 transition text-left flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-lg bg-psm-blue/10 text-psm-blue flex items-center justify-center font-bold">Aa</span>
+                  <div>
+                    <p class="text-sm font-semibold text-psm-navy">Estudio de Diseño</p>
+                    <p class="text-xs text-slate-500">4 plantillas fijas bloqueadas</p>
+                  </div>
+                </button>
+                <button onclick="switchView('feed')" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-psm-blue hover:bg-blue-50/50 transition text-left flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-lg bg-psm-navy/10 text-psm-navy flex items-center justify-center font-bold">IG</span>
+                  <div>
+                    <p class="text-sm font-semibold text-psm-navy">Simulador de Feed</p>
+                    <p class="text-xs text-slate-500">Revisa @psmciudadojeda antes de subir</p>
+                  </div>
+                </button>
+                <button onclick="switchView('scheduler')" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-psm-blue hover:bg-blue-50/50 transition text-left flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-lg bg-amber-100 text-psm-gold flex items-center justify-center font-bold">4x</span>
+                  <div>
+                    <p class="text-sm font-semibold text-psm-navy">Programador Multired</p>
+                    <p class="text-xs text-slate-500">Adapta textos para IG, FB, X y Threads</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+            <div class="mt-5 p-3.5 rounded-xl bg-psm-navy text-white text-xs">
+              <p class="font-semibold text-amber-400 mb-1">Control de Marca Activo</p>
+              <p class="text-slate-200">Colores bloqueados: Azul Marino (#0A2540), Azul Institucional (#1D4ED8) y Dorado (#D97706).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA 2: ESTUDIO DE DISEÑO ================= -->
+      <section id="view-studio" class="view-section hidden fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Controles de edición -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-bold text-psm-navy">Plantillas Bloqueadas</h3>
+                <p class="text-xs text-slate-500">Logo, paleta y tipografía protegidos.</p>
+              </div>
+              <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200">Marca Oficial</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tipo de Plantilla</label>
+              <select id="tplSelect" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-psm-blue focus:border-psm-blue outline-none">
+                <option value="comunicado">Comunicado Oficial</option>
+                <option value="administrativo">Aviso Administrativo</option>
+                <option value="cuadro">Cuadro de Honor</option>
+                <option value="efemeride">Efeméride</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Departamento / Escuela</label>
+              <input id="inpDept" type="text" value="Dirección de Extensión" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-psm-blue outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Título Principal</label>
+              <input id="inpTitle" type="text" value="Inicio de Actividades Académicas" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-psm-blue outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Subtítulo / Cuerpo del Mensaje</label>
+              <textarea id="inpBody" rows="4" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-psm-blue outline-none">Estimada comunidad santiaguista: les recordamos que las inscripciones y actividades del lapso académico continúan abiertas en nuestra sede de Ciudad Ojeda.</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Fecha / Pie de página</label>
+              <input id="inpFooter" type="text" value="Ciudad Ojeda • Enero 2027" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-psm-blue outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Foto opcional (desde tu PC)</label>
+              <div class="flex items-center gap-2">
+                <input id="inpPhoto" type="file" accept="image/*" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-psm-blue/10 file:text-psm-blue hover:file:bg-psm-blue/20 cursor-pointer" />
+                <button id="clearPhotoBtn" class="hidden text-xs text-red-600 hover:underline">Quitar</button>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+              <button id="downloadPngBtn" class="flex-1 bg-psm-navy hover:bg-slate-800 text-white py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Descargar PNG
+              </button>
+              <button id="saveToApprovalBtn" class="flex-1 bg-psm-blue hover:bg-blue-800 text-white py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Enviar a Aprobación
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista previa Canvas -->
+          <div class="lg:col-span-7 flex flex-col items-center justify-center bg-white rounded-2xl shadow-sm border border-slate-200/70 p-6">
+            <div class="w-full flex items-center justify-between mb-4">
+              <span class="text-xs font-semibold text-slate-500">Vista previa en vivo (Proporción 4:5 Instagram Feed • 1080×1350 px)</span>
+              <span id="tplBadge" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-blue-100 text-psm-blue">Comunicado</span>
+            </div>
+            <canvas id="designCanvas" width="1080" height="1350"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA 3: SIMULADOR DE FEED ================= -->
+      <section id="view-feed" class="view-section hidden fade-in">
+        <div class="max-w-xl mx-auto bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+          <!-- Header Instagram Mockup -->
+          <div class="p-5 border-b border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-bold text-lg text-slate-900">@psmciudadojeda</span>
+              <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">Simulador Visual</span>
+            </div>
+            <div class="flex items-center gap-5">
+              <div class="w-20 h-20 rounded-full bg-psm-navy text-white flex flex-col items-center justify-center shrink-0 ring-2 ring-psm-blue ring-offset-2 font-extrabold text-xl">
+                PSM
+                <span class="text-[7px] font-medium tracking-wider text-amber-400">OJEDA</span>
+              </div>
+              <div class="flex-1 grid grid-cols-3 text-center">
+                <div>
+                  <p id="igPostCount" class="font-bold text-slate-900 text-base">4,009</p>
+                  <p class="text-[11px] text-slate-500">publicaciones</p>
+                </div>
+                <div>
+                  <p class="font-bold text-slate-900 text-base">5,188</p>
+                  <p class="text-[11px] text-slate-500">seguidores</p>
+                </div>
+                <div>
+                  <p class="font-bold text-slate-900 text-base">1,281</p>
+                  <p class="text-[11px] text-slate-500">seguidos</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 text-xs leading-relaxed text-slate-700">
+              <p class="font-bold text-slate-900">Politécnico Santiago Mariño</p>
+              <p class="text-slate-400">Universidad • Educación</p>
+              <p>¡Formación para la Excelencia! 🎓</p>
+              <p>Ingenierías y Arquitectura en Ciudad Ojeda.</p>
+              <p class="text-psm-blue font-medium mt-0.5">Inscripciones y pensum 👇<br>www.psmciudadojeda.edu.ve/</p>
+            </div>
+            <!-- Historias destacadas -->
+            <div class="flex gap-4 mt-4 overflow-x-auto no-scrollbar pb-1">
+              <div class="flex flex-col items-center gap-1 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-psm-navy text-white flex items-center justify-center text-xs font-bold border border-slate-200">📝</div>
+                <span class="text-[10px] text-slate-600">Inscripciones</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-psm-blue text-white flex items-center justify-center text-xs font-bold border border-slate-200">💳</div>
+                <span class="text-[10px] text-slate-600">Pagos</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold border border-slate-200">🎓</div>
+                <span class="text-[10px] text-slate-600">Carreras</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-slate-700 text-white flex items-center justify-center text-xs font-bold border border-slate-200">📍</div>
+                <span class="text-[10px] text-slate-600">Sede</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cuadrícula 3 columnas -->
+          <div id="igFeedGrid" class="grid grid-cols-3 gap-0.5 bg-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA 4: CALENDARIO / KANBAN ================= -->
+      <section id="view-kanban" class="view-section hidden fade-in">
+        <div class="flex gap-4 overflow-x-auto pb-4 items-start">
+          <!-- Columnas generadas por JS -->
+          <div id="kanbanBoard" class="flex gap-4 min-w-full"></div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA 5: PROGRAMADOR MULTIRED ================= -->
+      <section id="view-scheduler" class="view-section hidden fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5 space-y-4">
+            <h3 class="font-bold text-psm-navy">Adaptador y Programador Multired</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Seleccionar publicación (Aprobada o en revisión)</label>
+              <select id="schedPostSelect" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-psm-blue"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Fecha de publicación</label>
+                <input id="schedDate" type="date" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-psm-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Hora de publicación</label>
+                <input id="schedTime" type="time" value="09:00" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-psm-blue" />
+              </div>
+            </div>
+
+            <!-- Pestañas de redes -->
+            <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-pink-600">Instagram</span>
+                  <span class="text-slate-400">Caption + Hashtags</span>
+                </div>
+                <textarea id="capIg" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-psm-blue" placeholder="Texto adaptado para Instagram..."></textarea>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-blue-700">Facebook</span>
+                  <span class="text-slate-400">Comunicado formal + enlace</span>
+                </div>
+                <textarea id="capFb" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-psm-blue" placeholder="Texto formal para Facebook..."></textarea>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-900">X (Twitter)</span>
+                  <span id="countX" class="text-slate-500">0 / 280</span>
+                </div>
+                <textarea id="capX" maxlength="280" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-psm-blue" placeholder="Aviso corto para X..."></textarea>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Threads</span>
+                  <span id="countThreads" class="text-slate-500">0 / 500</span>
+                </div>
+                <textarea id="capThreads" maxlength="500" rows="2" class="w-full p-2 rounded-lg border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-psm-blue" placeholder="Texto cercano para Threads..."></textarea>
+              </div>
+            </div>
+
+            <button id="schedulePostBtn" class="w-full bg-psm-blue hover:bg-blue-800 text-white py-3 rounded-xl font-semibold text-sm shadow transition">
+              Programar en las 4 redes
+            </button>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5">
+            <h3 class="font-bold text-psm-navy mb-3">Publicaciones Programadas</h3>
+            <div id="scheduledList" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VISTA 6: APROBACIONES ================= -->
+      <section id="view-approvals" class="view-section hidden fade-in">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-psm-navy">Cola de Aprobación (Dirección / Coordinación)</h3>
+              <p class="text-xs text-slate-500">Revisa el diseño y la ortografía antes de autorizar la programación.</p>
+            </div>
+          </div>
+          <div id="approvalsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Notificación Toast (Sin usar alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-psm-navy text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 border border-white/10">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Guardado correctamente</span>
+  </div>
+
+  <!-- Modal para rechazar con comentario -->
+  <div id="rejectModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 class="font-bold text-psm-navy text-lg">Devolver publicación con observación</h3>
+      <textarea id="rejectReason" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-psm-blue" placeholder="Ej: Corregir fecha de cierre o ajustar el título..."></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="cancelRejectBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button id="confirmRejectBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700">Devolver a Diseño</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================== ESTADO Y PERSISTENCIA ==================
+    const STORAGE_KEY = 'psm_social_hub_posts_v1';
+    const STATUSES = [
+      { id: 'solicitud', label: 'Solicitud', color: 'bg-slate-200 text-slate-700' },
+      { id: 'en_diseno', label: 'En diseño', color: 'bg-indigo-100 text-indigo-700' },
+      { id: 'en_revision', label: 'En revisión', color: 'bg-amber-100 text-amber-800' },
+      { id: 'aprobado', label: 'Aprobado', color: 'bg-emerald-100 text-emerald-800' },
+      { id: 'programado', label: 'Programado', color: 'bg-blue-100 text-psm-blue' }
+    ];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1',
+        title: 'Cuadro de Honor 2026-1',
+        dept: 'Control de Estudios',
+        template: 'cuadro',
+        status: 'programado',
+        date: '2026-12-21',
+        time: '09:00',
+        body: 'Felicitamos a nuestros estudiantes con los mejores promedios del período.',
+        footer: 'Ciudad Ojeda • Período 2026-1',
+        comment: '',
+        captions: {
+          ig: '¡Orgullo santiaguista! Felicitaciones al Cuadro de Honor 2026-1 🎓 #PSMCiudadOjeda #Excelencia',
+          fb: 'El Politécnico Santiago Mariño Extensión Ciudad Ojeda felicita al Cuadro de Honor 2026-1.',
+          x: '¡Felicitaciones a nuestro Cuadro de Honor 2026-1 en Ciudad Ojeda! 🎓',
+          threads: '¿Ya viste el Cuadro de Honor 2026-1? ¡Felicidades a todos! 👏'
+        },
+        imageUrl: null
+      },
+      {
+        id: 'p2',
+        title: 'Receso Navideño Institucional',
+        dept: 'Dirección',
+        template: 'comunicado',
+        status: 'en_revision',
+        date: '2026-12-22',
+        time: '10:30',
+        body: 'Retornamos a las actividades administrativas el lunes 11 de enero de 2027.',
+        footer: 'Feliz Navidad y Próspero Año Nuevo',
+        comment: '',
+        captions: { ig: '', fb: '', x: '', threads: '' },
+        imageUrl: null
+      },
+      {
+        id: 'p3',
+        title: 'Fechas de Cuotas Lapso 2026-2',
+        dept: 'Administración',
+        template: 'administrativo',
+        status: 'aprobado',
+        date: '2026-12-28',
+        time: '08:00',
+        body: 'Recuerda verificar las fechas de cancelación de tu matrícula en nuestra web.',
+        footer: 'www.psmciudadojeda.edu.ve',
+        comment: '',
+        captions: { ig: 'Recordatorio de cuotas Lapso 2026-2.', fb: '', x: '', threads: '' },
+        imageUrl: null
+      },
+      {
+        id: 'p4',
+        title: 'V Expo Arquitectura',
+        dept: 'Escuela de Arquitectura',
+        template: 'efemeride',
+        status: 'solicitud',
+        date: '',
+        time: '',
+        body: 'Invitación abierta a la exposición de maquetas y proyectos finales.',
+        footer: 'Auditorio PSM',
+        comment: '',
+        captions: { ig: '', fb: '', x: '', threads: '' },
+        imageUrl: null
+      }
+    ];
+
+    let posts = loadPosts();
+    let uploadedImageObj = null;
+    let rejectTargetId = null;
+
+    function loadPosts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [...DEFAULT_POSTS];
+      } catch {
+        return [...DEFAULT_POSTS];
+      }
+    }
+
+    function savePosts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      refreshAllViews();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    // ================== NAVEGACIÓN ==================
+    const viewTitles = {
+      dashboard: ['Dashboard Institucional', 'Resumen de publicaciones, aprobaciones y programación multired.'],
+      studio: ['Estudio de Diseño', 'Plantillas oficiales bloqueadas para garantizar la identidad visual.'],
+      feed: ['Simulador de Feed', 'Visualiza cómo lucirá @psmciudadojeda antes de publicar.'],
+      kanban: ['Calendario Editorial / Kanban', 'Gestiona el flujo completo desde la solicitud hasta la programación.'],
+      scheduler: ['Programador Multired', 'Adapta el texto para Instagram, Facebook, X y Threads.'],
+      approvals: ['Centro de Aprobaciones', 'Aprueba o devuelve con observaciones las piezas en revisión.']
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.view === viewId) {
+          btn.classList.add('bg-psm-blue', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-200', 'hover:bg-white/10');
+        } else {
+          btn.classList.remove('bg-psm-blue', 'text-white', 'shadow');
+          btn.classList.add('text-slate-200', 'hover:bg-white/10');
+        }
+      });
+
+      const [title, sub] = viewTitles[viewId] || viewTitles.dashboard;
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSubtitle').textContent = sub;
+
+      // Cerrar menú móvil al seleccionar
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebarNav').classList.add('hidden');
+      }
+
+      if (viewId === 'studio') drawCanvas();
+      refreshAllViews();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebarNav').classList.toggle('hidden');
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      posts = [...DEFAULT_POSTS];
+      savePosts();
+      showToast('Datos de ejemplo restaurados');
+    });
+
+    // ================== ESTUDIO DE DISEÑO (CANVAS 1080x1350) ==================
+    const canvas = document.getElementById('designCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currentY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, currentY);
+          line = words[n] + ' ';
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      context.fillText(line.trim(), x, currentY);
+      return currentY + lineHeight;
+    }
+
+    function drawCanvas() {
+      const tpl = document.getElementById('tplSelect').value;
+      const dept = document.getElementById('inpDept').value || 'Politécnico Santiago Mariño';
+      const title = document.getElementById('inpTitle').value || 'Título del Comunicado';
+      const body = document.getElementById('inpBody').value || '';
+      const footer = document.getElementById('inpFooter').value || 'Ciudad Ojeda';
+
+      const labels = {
+        comunicado: 'Comunicado',
+        administrativo: 'Administrativo',
+        cuadro: 'Cuadro de Honor',
+        efemeride: 'Efeméride'
+      };
+      document.getElementById('tplBadge').textContent = labels[tpl];
+
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Fondo según plantilla bloqueada
+      ctx.clearRect(0, 0, W, H);
+      if (tpl === 'comunicado') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+        // Franja superior azul marino
+        ctx.fillStyle = '#0A2540';
+        ctx.fillRect(0, 0, W, 240);
+        // Línea acento dorada
+        ctx.fillStyle = '#D97706';
+        ctx.fillRect(0, 240, W, 14);
+      } else if (tpl === 'administrativo') {
+        ctx.fillStyle = '#0A2540';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fillRect(60, 60, W - 120, H - 120);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(80, 250, W - 160, H - 410);
+      } else if (tpl === 'cuadro') {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#0A2540');
+        grad.addColorStop(1, '#1D4ED8');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        // Marco dorado
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(50, 50, W - 100, H - 100);
+      } else {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fillRect(0, 0, 40, H);
+        ctx.fillStyle = '#0A2540';
+        ctx.fillRect(40, 0, W - 40, 200);
+      }
+
+      // Logo institucional fijo (bloqueado)
+      const isDarkHeader = true;
+      ctx.fillStyle = isDarkHeader ? '#1D4ED8' : '#0A2540';
+      if (tpl === 'administrativo') ctx.fillStyle = '#0A2540';
+      ctx.beginPath();
+      ctx.roundRect(90, 90, 120, 100, 18);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PSM', 150, 154);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 34px Inter, sans-serif';
+      ctx.fillText('POLITÉCNICO', 235, 134);
+      ctx.font = '500 28px Inter, sans-serif';
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillText('SANTIAGO MARIÑO • CIUDAD OJEDA', 235, 174);
+
+      // Etiqueta de tipo
+      ctx.fillStyle = tpl === 'cuadro' ? '#D97706' : '#1D4ED8';
+      if (tpl === 'administrativo') ctx.fillStyle = '#D97706';
+      ctx.beginPath();
+      ctx.roundRect(110, 310, 340, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px Inter, sans-serif';
+      ctx.fillText(labels[tpl].toUpperCase(), 145, 347);
+
+      // Departamento
+      ctx.fillStyle = tpl === 'cuadro' ? '#FDE68A' : '#64748B';
+      if (tpl === 'administrativo') ctx.fillStyle = '#1D4ED8';
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.fillText(dept.toUpperCase(), 110, 425);
+
+      // Título principal
+      ctx.fillStyle = tpl === 'cuadro' ? '#FFFFFF' : '#0A2540';
+      ctx.font = '800 60px Inter, sans-serif';
+      let nextY = wrapText(ctx, title, 110, 510, W - 220, 74);
+
+      // Foto opcional si el usuario subió una
+      if (uploadedImageObj) {
+        const imgY = Math.min(nextY + 20, 680);
+        const imgW = W - 220;
+        const imgH = 340;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(110, imgY, imgW, imgH, 24);
+        ctx.clip();
+        // Cover fit
+        const ratio = Math.max(imgW / uploadedImageObj.width, imgH / uploadedImageObj.height);
+        const nw = uploadedImageObj.width * ratio;
+        const nh = uploadedImageObj.height * ratio;
+        ctx.drawImage(uploadedImageObj, 110 + (imgW - nw) / 2, imgY + (imgH - nh) / 2, nw, nh);
+        ctx.restore();
+        nextY = imgY + imgH + 55;
+      } else {
+        nextY += 35;
+      }
+
+      // Cuerpo
+      ctx.fillStyle = tpl === 'cuadro' ? '#E2E8F0' : '#334155';
+      ctx.font = '400 34px Inter, sans-serif';
+      wrapText(ctx, body, 110, nextY, W - 220, 50);
+
+      // Pie de página fijo
+      ctx.fillStyle = tpl === 'cuadro' ? 'rgba(255,255,255,0.12)' : '#F1F5F9';
+      if (tpl === 'administrativo') ctx.fillStyle = '#0A2540';
+      ctx.fillRect(0, H - 130, W, 130);
+      ctx.fillStyle = tpl === 'cuadro' || tpl === 'administrativo' ? '#FFFFFF' : '#0A2540';
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.fillText(footer, 110, H - 56);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#D97706';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('@psmciudadojeda', W - 110, H - 56);
+      ctx.textAlign = 'left';
+    }
+
+    ['tplSelect', 'inpDept', 'inpTitle', 'inpBody', 'inpFooter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', drawCanvas);
+    });
+
+    document.getElementById('inpPhoto').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImageObj = img;
+          document.getElementById('clearPhotoBtn').classList.remove('hidden');
+          drawCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clearPhotoBtn').addEventListener('click', () => {
+      uploadedImageObj = null;
+      document.getElementById('inpPhoto').value = '';
+      document.getElementById('clearPhotoBtn').classList.add('hidden');
+      drawCanvas();
+    });
+
+    document.getElementById('downloadPngBtn').addEventListener('click', () => {
+      drawCanvas();
+      const link = document.createElement('a');
+      const titleSlug = (document.getElementById('inpTitle').value || 'psm-post').toLowerCase().replace(/\s+/g, '-');
+      link.download = `${titleSlug}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Imagen PNG descargada en alta calidad');
+    });
+
+    document.getElementById('saveToApprovalBtn').addEventListener('click', () => {
+      drawCanvas();
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.75); // Comprimido para localStorage
+      const newPost = {
+        id: 'p' + Date.now(),
+        title: document.getElementById('inpTitle').value || 'Sin título',
+        dept: document.getElementById('inpDept').value || 'General',
+        template: document.getElementById('tplSelect').value,
+        status: 'en_revision',
+        date: '',
+        time: '',
+        body: document.getElementById('inpBody').value || '',
+        footer: document.getElementById('inpFooter').value || '',
+        comment: '',
+        captions: { ig: '', fb: '', x: '', threads: '' },
+        imageUrl: dataUrl
+      };
+      posts.unshift(newPost);
+      savePosts();
+      showToast('Arte enviado a Aprobación y guardado en el calendario');
+      switchView('approvals');
+    });
+
+    // ================== RENDERIZADO DE VISTAS ==================
+    function getThumbColor(tpl) {
+      if (tpl === 'cuadro') return 'bg-gradient-to-br from-psm-navy to-psm-blue text-white';
+      if (tpl === 'administrativo') return 'bg-psm-navy text-white border-4 border-psm-blue';
+      if (tpl === 'efemeride') return 'bg-slate-100 text-psm-navy border-l-8 border-psm-blue';
+      return 'bg-white text-psm-navy border-t-8 border-psm-navy';
+    }
+
+    function renderDashboard() {
+      const scheduled = posts.filter(p => p.status === 'programado').length;
+      const pending = posts.filter(p => p.status === 'en_revision').length;
+      const requests = posts.filter(p => p.status === 'solicitud' || p.status === 'en_diseno').length;
+
+      document.getElementById('statScheduled').textContent = scheduled;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statRequests').textContent = requests;
+      document.getElementById('badgeApprovals').textContent = pending;
+
+      const list = document.getElementById('dashboardList');
+      list.innerHTML = posts.slice(0, 5).map(p => {
+        const st = STATUSES.find(s => s.id === p.status) || STATUSES[0];
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${p.imageUrl
+                ? `<img src="${p.imageUrl}" class="w-11 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-11 h-12 rounded-lg ${getThumbColor(p.template)} flex items-center justify-center text-[10px] font-bold shrink-0">PSM</div>`
+              }
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-psm-navy truncate">${p.title}</p>
+                <p class="text-xs text-slate-500 truncate">${p.dept} ${p.date ? '• ' + p.date : ''}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${st.color}">${st.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFeed() {
+      document.getElementById('igPostCount').textContent = (4009 + posts.length).toLocaleString('es-VE');
+      const grid = document.getElementById('igFeedGrid');
+      const sampleCount = Math.max(0, 9 - posts.length);
+      const userCards = posts.map(p => `
+        <div class="relative aspect-[4/5] overflow-hidden bg-white">
+          ${p.imageUrl
+            ? `<img src="${p.imageUrl}" class="w-full h-full object-cover" />`
+            : `<div class="w-full h-full ${getThumbColor(p.template)} p-3 flex flex-col justify-between">
+                <span class="text-[8px] font-bold uppercase opacity-75">PSM OJEDA</span>
+                <p class="text-xs font-extrabold leading-tight line-clamp-3">${p.title}</p>
+                <span class="text-[8px] opacity-75">@psmciudadojeda</span>
+              </div>`
+          }
+          <span class="absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
+            ${p.status === 'programado' ? 'PROG' : p.status === 'aprobado' ? 'OK' : 'REV'}
+          </span>
+        </div>
+      `).join('');
+
+      const fillers = Array.from({ length: sampleCount }, (_, i) => `
+        <div class="aspect-[4/5] bg-slate-200 flex items-center justify-center text-slate-400 text-xs font-medium">
+          Post #${i + 1}
+        </div>
+      `).join('');
+
+      grid.innerHTML = userCards + fillers;
+    }
+
+    function renderKanban() {
+      const board = document.getElementById('kanbanBoard');
+      board.innerHTML = STATUSES.map(col => {
+        const colPosts = posts.filter(p => p.status === col.id);
+        return `
+          <div class="bg-slate-200/70 rounded-2xl p-3 w-72 shrink-0 flex flex-col gap-3">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wide text-slate-700">${col.label}</span>
+              <span class="text-xs font-bold bg-white px-2 py-0.5 rounded-full text-slate-600">${colPosts.length}</span>
+            </div>
+            <div class="space-y-2.5 min-h-[120px]">
+              ${colPosts.map(p => `
+                <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200/80 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-sm font-semibold text-psm-navy leading-snug">${p.title}</p>
+                    <button onclick="deletePost('${p.id}')" class="text-slate-300 hover:text-red-500 text-xs" title="Eliminar">✕</button>
+                  </div>
+                  <p class="text-[11px] text-slate-500">${p.dept}</p>
+                  ${p.comment ? `<p class="text-[11px] bg-red-50 text-red-700 p-1.5 rounded-lg border border-red-100">Obs: ${p.comment}</p>` : ''}
+                  <div class="pt-1 flex items-center justify-between gap-1">
+                    <select onchange="changeStatus('${p.id}', this.value)" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 outline-none w-full">
+                      ${STATUSES.map(s => `<option value="${s.id}" ${s.id === p.status ? 'selected' : ''}>Mover a: ${s.label}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-400 text-center py-6">Sin elementos</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScheduler() {
+      const sel = document.getElementById('schedPostSelect');
+      const eligible = posts.filter(p => p.status === 'aprobado' || p.status === 'en_revision' || p.status === 'programado');
+      sel.innerHTML = eligible.length
+        ? eligible.map(p => `<option value="${p.id}">${p.title} (${p.status})</option>`).join('')
+        : '<option value="">No hay publicaciones disponibles</option>';
+
+      const scheduled = posts.filter(p => p.status === 'programado');
+      document.getElementById('scheduledList').innerHTML = scheduled.length
+        ? scheduled.map(p => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+              <div class="flex justify-between items-start gap-2">
+                <p class="text-sm font-bold text-psm-navy">${p.title}</p>
+                <span class="text-[10px] font-bold bg-blue-100 text-psm-blue px-2 py-0.5 rounded-full">Programado</span>
+              </div>
+              <p class="text-xs text-slate-600">📅 ${p.date || 'Sin fecha'} • ⏰ ${p.time || '09:00'}</p>
+              <div class="flex gap-1.5 pt-1">
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 font-semibold">IG</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">FB</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold">X</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Threads</span>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-slate-400 py-4 text-center">Aún no hay publicaciones programadas.</p>';
+    }
+
+    function renderApprovals() {
+      const pending = posts.filter(p => p.status === 'en_revision');
+      const container = document.getElementById('approvalsList');
+      container.innerHTML = pending.length
+        ? pending.map(p => `
+            <div class="border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between bg-slate-50/40">
+              <div>
+                ${p.imageUrl
+                  ? `<img src="${p.imageUrl}" class="w-full aspect-[4/5] object-cover border-b border-slate-200" />`
+                  : `<div class="w-full aspect-[4/5] ${getThumbColor(p.template)} p-5 flex flex-col justify-between">
+                      <span class="text-xs font-bold opacity-80">POLITÉCNICO SANTIAGO MARIÑO</span>
+                      <p class="text-xl font-extrabold leading-tight">${p.title}</p>
+                      <span class="text-xs opacity-80">${p.dept}</span>
+                    </div>`
+                }
+                <div class="p-4">
+                  <p class="font-bold text-psm-navy">${p.title}</p>
+                  <p class="text-xs text-slate-500 mt-0.5">${p.dept}</p>
+                </div>
+              </div>
+              <div class="p-4 pt-0 flex gap-2">
+                <button onclick="changeStatus('${p.id}', 'aprobado')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-semibold transition">Aprobar</button>
+                <button onclick="openRejectModal('${p.id}')" class="flex-1 bg-white border border-red-200 text-red-600 hover:bg-red-50 py-2 rounded-xl text-xs font-semibold transition">Devolver</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-slate-400 col-span-full text-center py-8">No hay publicaciones pendientes de aprobación 🎉</p>';
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderFeed();
+      renderKanban();
+      renderScheduler();
+      renderApprovals();
+    }
+
+    // ================== ACCIONES GLOBALES ==================
+    window.changeStatus = function(id, newStatus) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.status = newStatus;
+      if (newStatus === 'aprobado') p.comment = '';
+      savePosts();
+      showToast(`Estado actualizado a ${newStatus.replace('_', ' ')}`);
+    };
+
+    window.deletePost = function(id) {
+      posts = posts.filter(x => x.id !== id);
+      savePosts();
+      showToast('Publicación eliminada');
+    };
+
+    window.openRejectModal = function(id) {
+      rejectTargetId = id;
+      document.getElementById('rejectReason').value = '';
+      document.getElementById('rejectModal').classList.remove('hidden');
+    };
+
+    document.getElementById('cancelRejectBtn').addEventListener('click', () => {
+      document.getElementById('rejectModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmRejectBtn').addEventListener('click', () => {
+      if (!rejectTargetId) return;
+      const p = posts.find(x => x.id === rejectTargetId);
+      if (p) {
+        p.status = 'en_diseno';
+        p.comment = document.getElementById('rejectReason').value || 'Revisar detalles visuales.';
+        savePosts();
+        showToast('Publicación devuelta a Diseño');
+      }
+      document.getElementById('rejectModal').classList.add('hidden');
+    });
+
+    // Contadores de caracteres X y Threads
+    document.getElementById('capX').addEventListener('input', (e) => {
+      document.getElementById('countX').textContent = `${e.target.value.length} / 280`;
+    });
+    document.getElementById('capThreads').addEventListener('input', (e) => {
+      document.getElementById('countThreads').textContent = `${e.target.value.length} / 500`;
+    });
+
+    document.getElementById('schedulePostBtn').addEventListener('click', () => {
+      const id = document.getElementById('schedPostSelect').value;
+      const p = posts.find(x => x.id === id);
+      if (!p) return showToast('Selecciona una publicación válida');
+      p.status = 'programado';
+      p.date = document.getElementById('schedDate').value || '2026-12-24';
+      p.time = document.getElementById('schedTime').value || '09:00';
+      p.captions = {
+        ig: document.getElementById('capIg').value,
+        fb: document.getElementById('capFb').value,
+        x: document.getElementById('capX').value,
+        threads: document.getElementById('capThreads').value
+      };
+      savePosts();
+      showToast('Publicación programada en IG, FB, X y Threads');
+    });
+
+    // Inicializar fecha por defecto y render
+    window.addEventListener('load', () => {
+      document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
+      drawCanvas();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
